@@ -55,7 +55,7 @@ public static class Program
             else
             {
                 Console.WriteLine(Text.Get(language, "cli.reading"));
-                history = GitReader.Load(path ?? Directory.GetCurrentDirectory());
+                history = LoadRepository(path);
             }
         }
         catch (GitException e)
@@ -75,6 +75,22 @@ public static class Program
         // Left behind in the normal terminal, ready to be copied.
         if (session.ShareText(Share.WebVersion) is { } result) Console.WriteLine(result);
         return 0;
+    }
+
+    /// <summary>
+    /// Started by a double click, the current folder is usually no repository.
+    /// Then the dungeon of the day is a nicer answer than an error in a window that closes at once.
+    /// </summary>
+    private static RepoHistory LoadRepository(string? path)
+    {
+        try
+        {
+            return GitReader.Load(path ?? Directory.GetCurrentDirectory());
+        }
+        catch (GitException) when (path == null)
+        {
+            return DailyHistory.Create(DateOnly.FromDateTime(DateTime.UtcNow));
+        }
     }
 
     private static int Fail(Language language, string key, params object[] args)

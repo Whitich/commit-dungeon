@@ -11,6 +11,33 @@ const texts = {
   soundOn: ['Sound: on', 'Ses: açık'],
   soundOff: ['Sound: off', 'Ses: kapalı'],
   source: ['Source code and terminal version', 'Kaynak kod ve terminal sürümü'],
+  guideTitle: ['How to play your own project', 'Kendi projeni nasıl oynarsın'],
+  browserTitle: ['In the browser', 'Tarayıcıda'],
+  browserText: [
+    'Type owner/repo in the box above and press Open. Nothing to install. This works for every public GitHub repository.',
+    'Yukarıdaki kutuya sahip/repo yaz ve Aç\'a bas. Kurulum yok. Herkese açık her GitHub reposunda çalışır.',
+  ],
+  terminalTitle: ['On your computer, private projects too', 'Bilgisayarında, özel projelerde de'],
+  terminalStep1: ['Download the game for Windows, macOS or Linux and unpack it.', 'Windows, macOS veya Linux sürümünü indir ve aç.'],
+  terminalStep2: [
+    'Windows: drag your project folder onto commit-dungeon.exe.',
+    'Windows: proje klasörünü commit-dungeon.exe\'nin üstüne sürükle.',
+  ],
+  terminalStep3: [
+    'Any system: run commit-dungeon in a terminal, followed by the path of your project.',
+    'Her sistemde: terminalde commit-dungeon yaz, ardından projenin yolunu ekle.',
+  ],
+  terminalNote: [
+    'Git must be installed. You add nothing to your project: the game only reads its git history, and nothing leaves your computer.',
+    'Git kurulu olmalı. Projene hiçbir şey eklemezsin: oyun yalnızca git geçmişini okur ve bilgisayarından dışarı veri göndermez.',
+  ],
+  badgeTitle: ['Let others play your project', 'Projeni başkaları da oynasın'],
+  badgeText: [
+    'Paste this into your README. It shows a button that opens the dungeon of your repository.',
+    'Bunu README dosyana yapıştır. Reponun zindanını açan bir düğme gösterir.',
+  ],
+  badgeCopy: ['Copy', 'Kopyala'],
+  badgeCopied: ['Copied', 'Kopyalandı'],
   reading: ['Reading history...', 'Geçmiş okunuyor...'],
   ready: [
     'Commits are real. Diff sizes and monster types are estimated here; the terminal version reads the real ones.',
@@ -54,6 +81,13 @@ const text = key => texts[key][game.Language() === 'tr' ? 1 : 0];
 function say(key) {
   note = key;
   $('note').textContent = key ? text(key) : '';
+}
+
+/** The README button for the repository that is open right now. */
+function showBadge() {
+  $('badge-code').textContent = '[![Play this repo](https://img.shields.io/badge/play-this%20repo%20as%20a%20dungeon-5fd7d7)]'
+    + `(${location.origin}${location.pathname}?repo=${slug ?? 'OWNER/REPO'})`;
+  $('badge-note').textContent = '';
 }
 
 function update() {
@@ -122,6 +156,7 @@ async function open(name) {
     const repo = await loadRepository(wanted);
     if (!game.LoadLog(wanted, repo.total, repo.log)) return say('empty');
     slug = wanted;
+    showBadge();
     history.replaceState(null, '', '?repo=' + wanted);
     say('ready');
     $('repo').blur();
@@ -134,6 +169,7 @@ async function open(name) {
 function openBuiltIn(load) {
   load();
   slug = null;
+  showBadge();
   history.replaceState(null, '', location.pathname);
   say(null);
   document.activeElement?.blur();
@@ -158,6 +194,8 @@ async function start() {
   $('loading').hidden = true;
   $('pad').hidden = false;
   $('repo-form').hidden = false;
+  $('guide').hidden = false;
+  showBadge();
   update();
 
   addEventListener('resize', () => { resizeScreen(canvas); update(); });
@@ -190,6 +228,16 @@ async function start() {
       prompt(text('share'), result);
     }
     $('share').blur();
+  });
+
+  $('badge-copy').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText($('badge-code').textContent);
+      $('badge-note').textContent = text('badgeCopied');
+    } catch {
+      getSelection().selectAllChildren($('badge-code'));
+    }
+    $('badge-copy').blur();
   });
 
   const wanted = new URLSearchParams(location.search).get('repo');

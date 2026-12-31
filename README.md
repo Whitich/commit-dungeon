@@ -4,14 +4,35 @@
 
 [Türkçe README](README.tr.md)
 
-### [▶ Play in your browser](https://whitich.github.io/commit-dungeon/)
-
-No installation. Type in any public GitHub repository, or try the dungeon of the day.
-
 ![Gameplay](docs/gameplay.gif)
 
 Start at your latest commit, dig down through the years, and defeat the final boss: the **Initial Commit**.
 When you die, `git blame` tells you whose commit killed you.
+
+## How to play your own project
+
+**1. In the browser.** Open **[whitich.github.io/commit-dungeon](https://whitich.github.io/commit-dungeon/)**, type `owner/repo`
+and press Open. Nothing to install. Works for every public GitHub repository, and there is a new dungeon of the day for everyone.
+
+**2. On your computer, private projects too.** Download the game from the [releases page](https://github.com/Whitich/commit-dungeon/releases) and unpack it.
+
+- Windows: drag your project folder onto `commit-dungeon.exe`.
+- Any system: run it in a terminal with the path of your project, `./commit-dungeon path/to/project`.
+
+You add nothing to your project. The game only reads its git history, and nothing leaves your computer.
+
+The programs are not signed. Windows may say so on the first start: choose *More info*, then *Run anyway*.
+On macOS, run `xattr -d com.apple.quarantine commit-dungeon` once.
+
+**3. Let others play your project.** Put this button in your README, with your own `OWNER/REPO`:
+
+```markdown
+[![Play this repo](https://img.shields.io/badge/play-this%20repo%20as%20a%20dungeon-5fd7d7)](https://whitich.github.io/commit-dungeon/?repo=OWNER/REPO)
+```
+
+It looks like this, and opens the dungeon of this very repository:
+
+[![Play this repo](https://img.shields.io/badge/play-this%20repo%20as%20a%20dungeon-5fd7d7)](https://whitich.github.io/commit-dungeon/?repo=Whitich/commit-dungeon)
 
 ## Four heroes, twelve perks, no two runs alike
 
@@ -47,21 +68,12 @@ The dungeon is not just seeded by your repository, it is made of it:
 The same `HEAD` always gives the same dungeon, so you can race a teammate on the same repo. Push a commit and it changes.
 Big repositories are sampled down to at most 7 floors of 8 rooms.
 
-## Put it on your repository
-
-```markdown
-[![Play this repo](https://img.shields.io/badge/play-this%20repo%20as%20a%20dungeon-5fd7d7)](https://whitich.github.io/commit-dungeon/?repo=OWNER/REPO)
-```
-
-[![Play this repo](https://img.shields.io/badge/play-this%20repo%20as%20a%20dungeon-5fd7d7)](https://whitich.github.io/commit-dungeon/?repo=Whitich/commit-dungeon)
-
-## Play in the terminal
+## More about the terminal version
 
 The terminal version works offline, on private repositories too, and reads the real diff sizes and file types.
 The browser version has to estimate those two, because GitHub limits how much a page may ask for.
 
-Ready-made programs for Windows, Linux and macOS are on the [releases page](https://github.com/Whitich/commit-dungeon/releases);
-unpack one and run it inside a repository. To build it yourself you need git and the [.NET 10 SDK](https://dotnet.microsoft.com/download).
+Playing your own project needs git. To build the game yourself you need git and the [.NET 10 SDK](https://dotnet.microsoft.com/download).
 
 ```bash
 git clone https://github.com/Whitich/commit-dungeon

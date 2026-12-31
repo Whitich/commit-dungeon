@@ -225,7 +225,8 @@ public static class Text
 
             Usage: commit-dungeon [path] [options]
 
-              path             repository to play (default: current folder)
+              path             repository to play (default: current folder,
+                               or the dungeon of the day outside a repository)
               --demo           play an invented history, no repository needed
               --daily          play the dungeon of the day, the same for everyone
               --watch          let the game play itself
@@ -241,7 +242,8 @@ public static class Text
 
             Kullanım: commit-dungeon [yol] [seçenekler]
 
-              yol              oynanacak repo (varsayılan: bulunduğun klasör)
+              yol              oynanacak repo (varsayılan: bulunduğun klasör,
+                               repo değilse günün zindanı)
               --demo           uydurma bir geçmişle oyna, repo gerekmez
               --daily          günün zindanını oyna, herkes için aynı
               --watch          oyun kendi kendini oynasın

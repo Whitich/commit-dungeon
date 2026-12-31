@@ -4,16 +4,33 @@
 
 [English README](README.md)
 
-### [▶ Tarayıcıda oyna](https://whitich.github.io/commit-dungeon/)
-
-Kurulum yok. Herkese açık bir GitHub reposu yaz ya da günün zindanını dene.
-
 ![Oynanış](docs/gameplay.gif)
 
 Son commit'inden başla, yılların dibine in ve son boss'u yen: **İlk Commit**.
 Ölürsen `git blame` seni kimin commit'inin öldürdüğünü söyler.
 
 Oyun İngilizce açılır. **Türkçe için `T` tuşuna bas**, seçimin hatırlanır.
+
+## Kendi projeni nasıl oynarsın
+
+**1. Tarayıcıda.** **[whitich.github.io/commit-dungeon](https://whitich.github.io/commit-dungeon/)** adresini aç, `sahip/repo` yaz
+ve Aç'a bas. Kurulum yok. Herkese açık her GitHub reposunda çalışır, ayrıca her gün herkes için yeni bir günün zindanı var.
+
+**2. Bilgisayarında, özel projelerde de.** Oyunu [sürümler sayfasından](https://github.com/Whitich/commit-dungeon/releases) indir ve aç.
+
+- Windows: proje klasörünü `commit-dungeon.exe` dosyasının üstüne sürükle.
+- Her sistemde: terminalde projenin yoluyla çalıştır, `./commit-dungeon projenin/yolu`.
+
+Projene hiçbir şey eklemezsin. Oyun yalnızca git geçmişini okur ve bilgisayarından dışarı veri göndermez.
+
+Programlar imzalı değil. Windows ilk açılışta uyarırsa *Ek bilgi*, sonra *Yine de çalıştır* seçeneğine bas.
+macOS'ta bir kez `xattr -d com.apple.quarantine commit-dungeon` çalıştır.
+
+**3. Projeni başkaları da oynasın.** Bu düğmeyi kendi `OWNER/REPO` bilginle README dosyana koy:
+
+```markdown
+[![Play this repo](https://img.shields.io/badge/play-this%20repo%20as%20a%20dungeon-5fd7d7)](https://whitich.github.io/commit-dungeon/?repo=OWNER/REPO)
+```
 
 ## Dört karakter, on iki yetenek
 
@@ -46,13 +63,12 @@ Oyun sonunda sonucunu katkı grafiği olarak kopyalayıp paylaşabilirsin.
 Aynı `HEAD` hep aynı zindanı verir, yani bir arkadaşınla aynı repoda yarışabilirsin. Yeni commit atınca zindan değişir.
 Büyük repolardan örnek alınır: en fazla 8 odalı 7 kat.
 
-## Terminalde oyna
+## Terminal sürümü hakkında
 
 Terminal sürümü internetsiz ve özel repolarda da çalışır, gerçek diff boyutlarını ve dosya türlerini okur.
 Tarayıcı sürümü bu ikisini tahmin eder, çünkü GitHub bir sayfanın sorabileceği bilgiyi sınırlar.
 
-Windows, Linux ve macOS için hazır programlar [sürümler sayfasında](https://github.com/Whitich/commit-dungeon/releases);
-indirip aç ve bir reponun içinde çalıştır. Kendin derlemek istersen git ve [.NET 10 SDK](https://dotnet.microsoft.com/download) gerekir.
+Kendi projeni oynamak için git kurulu olmalı. Oyunu kendin derlemek istersen git ve [.NET 10 SDK](https://dotnet.microsoft.com/download) gerekir.
 
 ```bash
 git clone https://github.com/Whitich/commit-dungeon
