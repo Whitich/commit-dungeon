@@ -1,8 +1,9 @@
 using System.Runtime.InteropServices;
 using System.Text;
 using CommitDungeon.Localization;
+using CommitDungeon.UI;
 
-namespace CommitDungeon.UI;
+namespace CommitDungeon;
 
 /// <summary>Owns the real terminal while the game runs, and gives it back afterwards.</summary>
 public sealed class Terminal : IDisposable
@@ -14,7 +15,6 @@ public sealed class Terminal : IDisposable
 
     public Terminal()
     {
-        Console.OutputEncoding = new UTF8Encoding(false);
         EnableWindowsAnsi();
         Console.TreatControlCAsInput = true;
         _output = Console.OpenStandardOutput();
@@ -22,19 +22,35 @@ public sealed class Terminal : IDisposable
         Write("\e[?1049h\e[?25l\e[2J");
     }
 
-    /// <summary>Draws and then waits for a key. Redraws when the window changes size.</summary>
-    public ConsoleKeyInfo ReadKey(Screen screen, Action draw, Func<Language> language)
+    public void Run(Session session)
     {
-        Show(screen, draw, language());
-        while (!Console.KeyAvailable)
+        while (!session.Finished)
         {
-            Thread.Sleep(15);
-            if (Size() != _size) Show(screen, draw, language());
+            Show(session);
+            if (WaitForKey(session.Delay))
+            {
+                var key = Console.ReadKey(true);
+                if (key.KeyChar == '\u0003' || (key.Key == ConsoleKey.C && key.Modifiers.HasFlag(ConsoleModifiers.Control))) return;
+                session.Press(new KeyPress(key.KeyChar, Translate(key.Key)));
+            }
+            else if (session.Delay > 0) session.Tick();
         }
-        return Console.ReadKey(true);
     }
 
-    public void Show(Screen screen, Action draw, Language language)
+    /// <returns>False when the time is up, or when the window changed and needs a new drawing.</returns>
+    private bool WaitForKey(int milliseconds)
+    {
+        var end = Environment.TickCount64 + milliseconds;
+        while (!Console.KeyAvailable)
+        {
+            if (milliseconds > 0 && Environment.TickCount64 >= end) return false;
+            if (milliseconds == 0 && Size() != _size) return false;
+            Thread.Sleep(8);
+        }
+        return true;
+    }
+
+    private void Show(Session session)
     {
         var size = Size();
         var output = new StringBuilder();
@@ -43,12 +59,12 @@ public sealed class Terminal : IDisposable
 
         if (size.Width < Screen.Width || size.Height < Screen.Height)
         {
-            output.Append("\e[2J\e[H").Append(Text.Get(language, "ui.small", Screen.Width, Screen.Height));
+            output.Append("\e[2J\e[H").Append(Text.Get(session.Language, "ui.small", Screen.Width, Screen.Height));
         }
         else
         {
-            draw();
-            output.Append(screen.Render((size.Width - Screen.Width) / 2, (size.Height - Screen.Height) / 2, _useColor));
+            session.Draw();
+            output.Append(session.Screen.Render((size.Width - Screen.Width) / 2, (size.Height - Screen.Height) / 2, _useColor));
         }
         Write(output.ToString());
     }
@@ -59,6 +75,17 @@ public sealed class Terminal : IDisposable
         _closed = true;
         Write("\e[0m\e[?25h\e[?1049l");
     }
+
+    private static Key Translate(ConsoleKey key) => key switch
+    {
+        ConsoleKey.UpArrow => Key.Up,
+        ConsoleKey.RightArrow => Key.Right,
+        ConsoleKey.DownArrow => Key.Down,
+        ConsoleKey.LeftArrow => Key.Left,
+        ConsoleKey.Enter => Key.Enter,
+        ConsoleKey.Escape => Key.Escape,
+        _ => Key.None,
+    };
 
     private void Write(string text)
     {

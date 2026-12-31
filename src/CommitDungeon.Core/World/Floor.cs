@@ -134,11 +134,14 @@ public static class FloorBuilder
     private static (int Column, int Row) Cell(int index) =>
         index < Columns ? (index, 0) : (2 * Columns - 1 - index, 1);
 
-    /// <summary>The room under a top row room, unless they are neighbours in history anyway.</summary>
+    /// <summary>
+    /// The room under a top row room, unless they are neighbours in history anyway.
+    /// Never the boss room: nobody should stumble into it from the start.
+    /// </summary>
     private static int? Below(int index, int count)
     {
         var other = 2 * Columns - 1 - index;
-        return index < Columns - 1 && other < count ? other : null;
+        return index < Columns - 1 && other < count - 1 ? other : null;
     }
 
     private static void Carve(Floor floor, Room room)
@@ -203,7 +206,7 @@ public static class FloorBuilder
             var type = floor.IsLast ? MonsterType.InitialCommit : MonsterType.BigDiff;
             var spot = room.Center == floor.Start ? new Point(room.Right - 1, room.Center.Y) : room.Center;
             var size = Math.Min(8, (int)Math.Log2(commit.Lines + 1) / 2);
-            floor.Monsters.Add(new Monster(type, spot, type.Hp + size + depth * 13, type.Attack + depth * 16 / 10, room, commit.Lines));
+            floor.Monsters.Add(new Monster(type, spot, type.Hp + size + depth * 25, type.Attack + depth * 28 / 10, room, commit.Lines));
             if (!floor.IsLast) floor[new Point(room.Right - 1, room.Top + 1)] = Tile.Stairs;
             floor.Items.TryAdd(new Point(room.Left + 1, room.Bottom - 1), ItemKind.Coffee);
             return;
@@ -228,9 +231,13 @@ public static class FloorBuilder
             };
             if (type == MonsterType.Imp && commit.Kind != CommitKind.Merge) count++;
             for (var i = 0; i < count; i++)
-                if (FreeSpot(floor, room, rng) is { } spot)
-                    floor.Monsters.Add(new Monster(type, spot, type.Hp + type.Hp * depth * 4 / 10, type.Attack + depth * 13 / 10,
-                        room, commit.Lines / count));
+            {
+                if (FreeSpot(floor, room, rng) is not { } spot) continue;
+                var affix = rng.Chance(7 + 3 * depth) ? rng.Pick<Affix>([Affix.Legacy, Affix.Async, Affix.Deprecated]) : Affix.None;
+                var hp = type.Hp + type.Hp * depth * 7 / 10;
+                if (affix == Affix.Legacy) hp *= 2;
+                floor.Monsters.Add(new Monster(type, spot, hp, type.Attack + depth * 27 / 10, room, commit.Lines / count, affix));
+            }
         }
 
         foreach (var item in Loot(commit.Kind, rng))

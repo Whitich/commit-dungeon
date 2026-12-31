@@ -7,6 +7,9 @@ public static class FloorPlan
     public const int MaxFloors = 7;
     public const int MaxRooms = RoomsPerFloor * MaxFloors;
 
+    /// <summary>Big repositories are sampled down to this many commits, so that starting a game stays quick.</summary>
+    public const int MaxCandidates = MaxRooms * 3;
+
     /// <summary>
     /// Splits the history (newest first) into floors. The last room of every floor is the boss room:
     /// the biggest diff of that floor, or the very first commit on the last floor.
@@ -25,7 +28,7 @@ public static class FloorPlan
 
             var boss = f == floorCount - 1 ? slice[^1] : slice.MaxBy(c => c.Lines)!;
             slice.Remove(boss);
-            floors.Add([.. GitReader.Sample(slice, RoomsPerFloor - 1), boss]);
+            floors.Add([.. CommitLog.Sample(slice, RoomsPerFloor - 1), boss]);
         }
         return floors;
     }

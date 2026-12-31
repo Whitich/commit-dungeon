@@ -11,22 +11,24 @@ public static class Program
     public static int Main(string[] args)
     {
         Console.OutputEncoding = new UTF8Encoding(false);
-        var language = Settings.LoadLanguage();
+        var store = new FileStore(FileStore.DefaultPath);
+        var language = Session.ParseLanguage(store.Load("language")) ?? Language.English;
         string? path = null;
-        bool demo = false, watch = false, ascii = false, help = false;
+        bool demo = false, daily = false, watch = false, ascii = false, help = false;
 
         for (var i = 0; i < args.Length; i++)
         {
             switch (args[i])
             {
                 case "--demo": demo = true; break;
+                case "--daily": daily = true; break;
                 case "--watch": watch = true; break;
                 case "--ascii": ascii = true; break;
                 case "--help" or "-h" or "-?": help = true; break;
                 case "--version":
                     Console.WriteLine(Assembly.GetExecutingAssembly().GetName().Version?.ToString(3));
                     return 0;
-                case "--lang" when i + 1 < args.Length && Settings.Parse(args[i + 1]) is { } chosen:
+                case "--lang" when i + 1 < args.Length && Session.ParseLanguage(args[i + 1]) is { } chosen:
                     language = chosen;
                     i++;
                     break;
@@ -48,8 +50,13 @@ public static class Program
         RepoHistory history;
         try
         {
-            if (!demo) Console.WriteLine(Text.Get(language, "cli.reading"));
-            history = demo ? DemoHistory.Create() : GitReader.Load(path ?? Directory.GetCurrentDirectory());
+            if (daily) history = DailyHistory.Create(DateOnly.FromDateTime(DateTime.UtcNow));
+            else if (demo) history = DemoHistory.Create();
+            else
+            {
+                Console.WriteLine(Text.Get(language, "cli.reading"));
+                history = GitReader.Load(path ?? Directory.GetCurrentDirectory());
+            }
         }
         catch (GitException e)
         {
@@ -62,10 +69,11 @@ public static class Program
             };
         }
 
-        using var terminal = new Terminal();
-        var app = new App(history, terminal, language, ascii, Settings.SaveLanguage);
-        if (watch) app.Watch();
-        else app.Run();
+        var session = new Session(history, store, ascii, watch) { Language = language };
+        using (var terminal = new Terminal()) terminal.Run(session);
+
+        // Left behind in the normal terminal, ready to be copied.
+        if (session.ShareText(Share.WebVersion) is { } result) Console.WriteLine(result);
         return 0;
     }
 
@@ -73,45 +81,5 @@ public static class Program
     {
         Console.Error.WriteLine(Text.Get(language, key, args));
         return 1;
-    }
-}
-
-/// <summary>Remembers the language. Everything here is optional: the game works without the file.</summary>
-public static class Settings
-{
-    private static string FilePath => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.DoNotVerify),
-        "commit-dungeon", "language.txt");
-
-    public static Language? Parse(string code) => code.Trim().ToLowerInvariant() switch
-    {
-        "en" => Language.English,
-        "tr" => Language.Turkish,
-        _ => null,
-    };
-
-    public static Language LoadLanguage()
-    {
-        try
-        {
-            return Parse(File.ReadAllText(FilePath)) ?? Language.English;
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        {
-            return Language.English;
-        }
-    }
-
-    public static void SaveLanguage(Language language)
-    {
-        try
-        {
-            Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
-            File.WriteAllText(FilePath, language == Language.Turkish ? "tr" : "en");
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        {
-            // Not being able to remember the language is no reason to stop the game.
-        }
     }
 }

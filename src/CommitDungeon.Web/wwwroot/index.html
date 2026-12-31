@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Commit Dungeon</title>
+  <meta name="description" content="A roguelike that turns any git history into a dungeon. Every commit is a room, every big diff is a boss.">
+  <meta property="og:title" content="Commit Dungeon">
+  <meta property="og:description" content="Turn any GitHub repository into a dungeon and fight its commits.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#14161b">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%2314161b'/><text x='8' y='12' font-size='12' text-anchor='middle' fill='%235fd7d7' font-family='monospace'>@</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <canvas id="screen" role="img" aria-label="Commit Dungeon"></canvas>
+    <p id="loading">Loading...</p>
+    <div id="pad" hidden></div>
+    <form id="repo-form" hidden>
+      <label for="repo" data-text="own"></label>
+      <div class="row">
+        <input id="repo" placeholder="owner/repo" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button type="submit" class="main" data-text="load"></button>
+      </div>
+      <div class="row">
+        <button type="button" id="daily" data-text="daily"></button>
+        <button type="button" id="demo" data-text="demo"></button>
+        <button type="button" id="share" data-text="share" hidden></button>
+        <button type="button" id="sound"></button>
+      </div>
+      <p id="note" role="status"></p>
+    </form>
+  </main>
+  <footer>
+    <a href="https://github.com/Whitich/commit-dungeon" data-text="source"></a>
+  </footer>
+  <script type="module" src="main.js"></script>
+</body>
+</html>

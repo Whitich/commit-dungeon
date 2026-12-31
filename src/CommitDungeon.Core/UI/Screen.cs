@@ -51,6 +51,20 @@ public sealed class Screen
         return row.ToString();
     }
 
+    /// <summary>For the web page: all characters, then as many styles (colour, plus 256 when bold).</summary>
+    public string Export()
+    {
+        var output = new char[2 * Width * Height];
+        for (var y = 0; y < Height; y++)
+            for (var x = 0; x < Width; x++)
+            {
+                var cell = _cells[x, y];
+                output[y * Width + x] = cell.Char;
+                output[Width * Height + y * Width + x] = (char)(cell.Color + (cell.Bold ? 256 : 0));
+            }
+        return new string(output);
+    }
+
     /// <summary>The whole screen as one string of terminal codes.</summary>
     public string Render(int left, int top, bool useColor)
     {

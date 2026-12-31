@@ -28,7 +28,7 @@ public sealed class View(Screen screen, bool ascii)
 
     private string T(string key, params object[] args) => Text.Get(Language, key, args);
 
-    public void Title(RepoHistory history, int floors)
+    public void Title(RepoHistory history, int floors, int best)
     {
         screen.Clear();
         for (var i = 0; i < Logo.Length; i++)
@@ -36,6 +36,7 @@ public sealed class View(Screen screen, bool ascii)
         screen.Center(11, T("title.tagline"));
         screen.Center(13, T("title.repo", Glyphs.Truncate(history.Name, 30), history.TotalCommits, floors), Palette.Good, true);
         screen.Center(14, T("title.story"), Palette.Dim);
+        if (best > 0) screen.Center(16, T("title.best", best), Palette.Warning);
         screen.Center(18, T("title.start"));
         screen.Center(20, T("title.language"), Palette.Warning, true);
     }
@@ -44,7 +45,7 @@ public sealed class View(Screen screen, bool ascii)
     {
         screen.Clear();
         screen.Center(1, T("help.title"), Palette.Accent, true);
-        string[] keys = ["move", "explore", "wait", "descend", "items", "language", "quit"];
+        string[] keys = ["move", "explore", "skill", "items", "wait", "descend", "language"];
         for (var i = 0; i < keys.Length; i++) screen.Put(6, 3 + i, T("help." + keys[i]));
 
         (char Glyph, int Color, string Key)[] items =
@@ -56,8 +57,26 @@ public sealed class View(Screen screen, bool ascii)
         }
         screen.Put(6, 16, T("help.rooms1"), Palette.Dim);
         screen.Put(6, 17, T("help.rooms2"), Palette.Dim);
-        screen.Put(6, 19, T("help.boss"), Palette.Warning);
+        screen.Put(6, 19, T("help.elites"));
+        screen.Put(6, 20, T("help.boss"), Palette.Warning);
         screen.Center(22, T("help.back"), Palette.Dim);
+    }
+
+    public void Heroes()
+    {
+        screen.Clear();
+        screen.Center(1, T("heroes.title"), Palette.Accent, true);
+        for (var i = 0; i < Hero.All.Length; i++)
+        {
+            var hero = Hero.All[i];
+            var y = 4 + i * 4;
+            screen.Put(6, y, $"[{i + 1}]", Palette.Warning, true);
+            screen.Put(10, y, T(hero.TextKey), Palette.Text, true);
+            screen.Put(34, y, T("heroes.stats", hero.Hp, hero.Attack, hero.Defense), Palette.Dim);
+            screen.Put(10, y + 1, T(hero.TextKey + ".text"));
+            screen.Put(10, y + 2, T(hero.TextKey + ".skill") + ": " + T(hero.TextKey + ".skill.text"), Palette.Good);
+        }
+        screen.Center(21, T("heroes.keys"), Palette.Dim);
     }
 
     public void Play(Game game, bool confirmQuit)
@@ -84,40 +103,65 @@ public sealed class View(Screen screen, bool ascii)
             screen.Put(1, 23, T("ui.items", items[ItemKind.Coffee], items[ItemKind.Duck], items[ItemKind.Blame], items[ItemKind.Stash]), Palette.Accent);
             var keys = T("ui.keys");
             screen.Put(Screen.Width - 1 - Glyphs.Width(keys), 23, keys, Palette.Dim);
+
+            var ready = game.Player.Recharge == 0;
+            var skill = T(game.Hero.TextKey + ".skill");
+            screen.Put(48, 23, ready ? T("ui.skill.ready", skill) : T("ui.skill.wait", skill, game.Player.Recharge),
+                game.Player.Important ? Palette.Bad : ready ? Palette.Warning : Palette.Dim, ready);
         }
 
         if (game.State == GameState.Shrine) MergeBox();
+        if (game.State == GameState.Perk) PerkBox(game);
     }
 
-    public void End(Game game)
+    public void End(Game game, int best, bool isNewBest)
     {
         screen.Clear();
         var won = game.State == GameState.Won;
-        screen.Center(2, T(won ? "end.won" : "end.dead"), won ? Palette.Good : Palette.Bad, true);
+        screen.Center(1, T(won ? "end.won" : "end.dead"), won ? Palette.Good : Palette.Bad, true);
 
         if (won)
         {
-            screen.Center(5, T("end.wonText"));
+            screen.Center(4, T("end.wonText"));
         }
         else
         {
-            screen.Center(4, T("end.cause", game.Killer!), Palette.Text, true);
-            screen.Center(6, T("end.blame"), Palette.Dim);
+            screen.Center(3, T("end.cause", game.Killer!), Palette.Text, true);
+            screen.Center(5, T("end.blame"), Palette.Dim);
             var commit = game.KillerCommit!;
-            screen.Center(7, Glyphs.Truncate($"{commit.ShortHash} {commit.Subject}", 74), Palette.Warning);
-            screen.Center(8, Glyphs.Truncate($"{commit.Author}, {commit.Date}", 74), Palette.Dim);
+            screen.Center(6, Glyphs.Truncate($"{commit.ShortHash} {commit.Subject}", 74), Palette.Warning);
+            screen.Center(7, Glyphs.Truncate($"{commit.Author}, {commit.Date}", 74), Palette.Dim);
         }
 
+        screen.Put(14, 10, T("end.score", game.Score), Palette.Warning, true);
+        screen.Put(14, 11, isNewBest ? T("end.newbest") : T("end.best", best), isNewBest ? Palette.Good : Palette.Dim, isNewBest);
         string[] stats =
         [
+            T(game.Hero.TextKey),
             T("end.floor", game.Depth + 1, game.FloorCount),
             T("end.level", game.Player.Level),
             T("end.kills", game.Kills),
             T("end.lines", game.LinesRefactored),
             T("end.turns", game.Turns),
         ];
-        for (var i = 0; i < stats.Length; i++) screen.Put(28, 11 + i, stats[i]);
-        screen.Center(20, T("end.keys"), Palette.Accent);
+        for (var i = 0; i < stats.Length; i++) screen.Put(14, 13 + i, stats[i]);
+
+        // The run as a contribution graph: one row per floor, one square per commit.
+        var results = game.Results();
+        for (var floor = 0; floor < results.Count; floor++)
+            for (var room = 0; room < results[floor].Length; room++)
+            {
+                var color = results[floor][room] switch
+                {
+                    RoomResult.Cleared => Palette.Good,
+                    RoomResult.Seen => Palette.Warning,
+                    RoomResult.Boss => Palette.Merge,
+                    RoomResult.Death => Palette.Bad,
+                    _ => Palette.Dark,
+                };
+                screen.Put(46 + room * 3, 11 + floor, ascii ? "##" : "██", color);
+            }
+        screen.Center(21, T("end.keys"), Palette.Accent);
     }
 
     private void Header(Game game)
@@ -139,7 +183,7 @@ public sealed class View(Screen screen, bool ascii)
         var hp = $"{player.Hp}/{player.MaxHp}";
         screen.Put(x + barWidth + 1, 1, hp, color, true);
         screen.Put(x + barWidth + hp.Length + 4, 1,
-            T("ui.stats", player.Attack, player.Defense, player.Level, player.Xp, player.XpForNextLevel, game.LinesRefactored));
+            T("ui.stats", player.Attack, player.Defense, player.Level, player.Xp, player.XpForNextLevel, game.Score));
     }
 
     private void Map(Game game)
@@ -157,10 +201,43 @@ public sealed class View(Screen screen, bool ascii)
             }
 
         foreach (var monster in game.VisibleMonsters)
-            screen.Put(monster.Position.X, MapTop + monster.Position.Y, monster.WindingUp ? '!' : monster.Type.Glyph,
+            screen.Put(monster.Position.X, MapTop + monster.Position.Y, monster.WindingUp ? '!' : GlyphOf(monster),
                 monster.WindingUp ? Palette.Warning : monster.Type.Color, true);
-        screen.Put(game.Player.Position.X, MapTop + game.Player.Position.Y, '@', Palette.Player, true);
+        var isHurt = game.Effects.Exists(e => e.Kind == EffectKind.Hurt);
+        screen.Put(game.Player.Position.X, MapTop + game.Player.Position.Y, '@',
+            isHurt ? Palette.Bad : game.Player.Important ? Palette.Warning : Palette.Player, true);
+        foreach (var effect in game.Effects) Draw(effect);
     }
+
+    /// <summary>Damage numbers float next to whoever was hit until the next frame.</summary>
+    private void Draw(Effect effect)
+    {
+        var (x, y) = (effect.Where.X, MapTop + effect.Where.Y);
+        if (effect.Kind == EffectKind.Blast)
+        {
+            for (var dy = -1; dy <= 1; dy++)
+                for (var dx = -1; dx <= 1; dx++)
+                    if ((dx, dy) != (0, 0)) screen.Put(x + dx, y + dy, '*', Palette.Bad, true);
+            return;
+        }
+        if (effect.Amount == 0) return;
+        if (effect.Kind == EffectKind.Kill) screen.Put(x, y, '*', Palette.Warning, true);
+        var (text, color) = effect.Kind switch
+        {
+            EffectKind.Heal => ("+" + effect.Amount, Palette.Good),
+            EffectKind.Hurt => ("-" + effect.Amount, Palette.Bad),
+            EffectKind.Critical => ("-" + effect.Amount + "!", Palette.Warning),
+            _ => ("-" + effect.Amount, Palette.Player),
+        };
+        // The player's numbers go below, everybody else's above, so they do not cover each other.
+        var below = effect.Kind is EffectKind.Heal or EffectKind.Hurt;
+        screen.Put(Math.Min(x + 1, Screen.Width - text.Length), Math.Max(MapTop, below ? y + 1 : y - 1), text, color, true);
+    }
+
+    private char GlyphOf(Monster monster) => !ascii ? monster.Glyph
+        : monster.Type == MonsterType.BigDiff ? '%'
+        : monster.Type == MonsterType.InitialCommit ? '0'
+        : monster.Glyph;
 
     private (char Glyph, int Color, bool Bold) Look(Floor floor, Point p)
     {
@@ -224,6 +301,25 @@ public sealed class View(Screen screen, bool ascii)
         screen.Put(left + 1, top + 3, "======= " + T("merge.title"), Palette.Merge, true);
         screen.Put(left + 3, top + 5, T("merge.theirs"), Palette.Warning);
         screen.Put(left + 1, top + 6, ">>>>>>> theirs", Palette.Merge, true);
+    }
+
+    private void PerkBox(Game game)
+    {
+        const int left = 12, top = 4, width = 56;
+        var (side, edge) = ascii ? ('|', '-') : ('║', '═');
+        for (var y = 0; y < 13; y++) screen.Put(left, top + y, side + new string(' ', width - 2) + side, Palette.Good);
+        var (first, last) = ascii ? ("++", "++") : ("╔╗", "╚╝");
+        screen.Put(left, top, first[0] + new string(edge, width - 2) + first[1], Palette.Good);
+        screen.Put(left, top + 12, last[0] + new string(edge, width - 2) + last[1], Palette.Good);
+        screen.Center(top + 1, T("perk.title"), Palette.Good, true);
+        for (var i = 0; i < game.PerkChoices.Count; i++)
+        {
+            var perk = game.PerkChoices[i];
+            var owned = game.Player.Has(perk);
+            screen.Put(left + 4, top + 3 + i * 3, $"[{i + 1}]", Palette.Warning, true);
+            screen.Put(left + 8, top + 3 + i * 3, T(Perks.TextKey(perk)) + (owned > 0 ? $" +{owned + 1}" : ""), Palette.Accent, true);
+            screen.Put(left + 8, top + 4 + i * 3, T(Perks.TextKey(perk) + ".text"));
+        }
     }
 
     private static int KindColor(CommitKind kind) => kind switch

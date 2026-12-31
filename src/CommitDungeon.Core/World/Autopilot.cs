@@ -49,7 +49,9 @@ public static class Autopilot
     {
         var player = game.Player;
         if (game.State == GameState.Shrine)
-            return new GameAction(player.Hp * 2 < player.MaxHp ? ActionKind.KeepOurs : ActionKind.TakeTheirs);
+            return GameAction.Choose(player.Hp * 2 < player.MaxHp ? 0 : 1);
+        if (game.State == GameState.Perk)
+            return GameAction.Choose(Enumerable.Range(0, 3).MinBy(i => Array.IndexOf(Favourites, game.PerkChoices[i])));
 
         var enemies = game.VisibleMonsters.ToList();
         if (player.Hp * 5 < player.MaxHp * 2)
@@ -60,6 +62,7 @@ public static class Autopilot
 
         if (enemies.Count > 0)
         {
+            if (player.Recharge == 0 && WantsSkill(game, enemies)) return new GameAction(ActionKind.Skill);
             if (player.Items[ItemKind.Blame] > 0 && (enemies.Count >= 3 || enemies.Exists(e => e.IsBoss)))
                 return GameAction.Use(ItemKind.Blame);
             var target = enemies.MinBy(e => (e.Position.DistanceTo(player.Position), e.Hp))!;
@@ -72,6 +75,25 @@ public static class Autopilot
             return new GameAction(ActionKind.Descend);
         if (NextStep(game) is { } next) return GameAction.Move(next);
         return new GameAction(ActionKind.Wait);
+    }
+
+    private static readonly Perk[] Favourites =
+    [
+        Perk.RetryLogic, Perk.TypeSafety, Perk.StrictMode, Perk.GarbageCollector, Perk.MoreRam, Perk.Fuzzing,
+        Perk.RateLimiter, Perk.DefensiveCopy, Perk.CodeOwner, Perk.CiCd, Perk.OpenSource, Perk.Caffeine,
+    ];
+
+    private static bool WantsSkill(Game game, List<Monster> enemies)
+    {
+        var player = game.Player;
+        var near = enemies.Where(e => e.Position.Touches(player.Position)).ToList();
+        return game.Hero.Class switch
+        {
+            HeroClass.Backend => near.Count >= 2 || near.Exists(e => e.WindingUp || e.IsBoss),
+            HeroClass.Frontend => !player.Important && enemies.Exists(e => e.Hp > player.Attack),
+            HeroClass.Sre => game.RollbackGain >= player.MaxHp / 4,
+            _ => true,
+        };
     }
 
     private static Point? StepTowards(Game game, Point target)

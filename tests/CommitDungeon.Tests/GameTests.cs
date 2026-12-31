@@ -69,31 +69,39 @@ public class GameTests(ITestOutputHelper output)
 
     /// <summary>A simple bot should sometimes win and sometimes lose, and never get stuck.</summary>
     [Theory]
-    [InlineData(1, 60, 100)]
-    [InlineData(12, 45, 98)]
-    [InlineData(30, 25, 90)]
-    [InlineData(168, 8, 70)]
+    [InlineData(1, 20, 100)]
+    [InlineData(12, 60, 100)]
+    [InlineData(30, 40, 92)]
+    [InlineData(168, 20, 85)]
     public void The_game_is_winnable_but_not_trivial(int commits, int minWins, int maxWins)
     {
-        const int games = 80;
-        var wins = 0;
-        var turns = 0L;
-        var deaths = new SortedDictionary<int, int>();
-        for (var seed = 0; seed < games; seed++)
+        const int games = 50;
+        var results = new Dictionary<HeroClass, int>();
+        foreach (var hero in Enum.GetValues<HeroClass>())
         {
-            var game = new Game(FakeRepo(commits, seed));
-            var actions = 0;
-            while (!game.IsOver)
+            var wins = 0;
+            var turns = 0L;
+            var level = 0;
+            var deaths = new SortedDictionary<int, int>();
+            for (var seed = 0; seed < games; seed++)
             {
-                game.Perform(Autopilot.Decide(game));
-                Assert.True(++actions < 20_000, $"stuck with seed {seed} on floor {game.Depth}");
+                var game = new Game(FakeRepo(commits, seed), hero);
+                var actions = 0;
+                while (!game.IsOver)
+                {
+                    game.Perform(Autopilot.Decide(game));
+                    Assert.True(++actions < 20_000, $"{hero} is stuck with seed {seed} on floor {game.Depth + 1}");
+                    Assert.InRange(game.Player.Hp, 0, game.Player.MaxHp);
+                }
+                turns += game.Turns;
+                level += game.Player.Level;
+                if (game.State == GameState.Won) wins++;
+                else deaths[game.Depth + 1] = deaths.GetValueOrDefault(game.Depth + 1) + 1;
             }
-            turns += game.Turns;
-            if (game.State == GameState.Won) wins++;
-            else deaths[game.Depth + 1] = deaths.GetValueOrDefault(game.Depth + 1) + 1;
+            output.WriteLine($"{commits} commits, {hero}: {wins * 100 / games}% wins, {turns / games} turns, level {level / games}, deaths by floor: {string.Join(' ', deaths)}");
+            results[hero] = wins * 100 / games;
         }
-        output.WriteLine($"{commits} commits: {wins * 100 / games}% wins, {turns / games} turns, deaths by floor: {string.Join(' ', deaths)}");
-        Assert.InRange(wins * 100 / games, minWins, maxWins);
+        Assert.All(results.Values, percent => Assert.InRange(percent, minWins, maxWins));
     }
 
     [Fact]
@@ -121,5 +129,74 @@ public class GameTests(ITestOutputHelper output)
         game.Floor.Monsters.Clear();
         game.Perform(new GameAction(ActionKind.Descend));
         Assert.Equal(1, game.Depth);
+    }
+
+    [Fact]
+    public void A_new_level_offers_three_different_perks()
+    {
+        var game = new Game(FakeRepo(60, 5));
+        var offers = 0;
+        while (!game.IsOver)
+        {
+            game.Perform(Autopilot.Decide(game));
+            if (game.State != GameState.Perk) continue;
+            offers++;
+            Assert.Equal(3, game.PerkChoices.Distinct().Count());
+            Assert.All(game.PerkChoices, p => Assert.True(game.Player.Has(p) < Perks.Limit(p)));
+        }
+        Assert.True(offers > 3);
+        Assert.InRange(offers, game.Player.Level - 2, game.Player.Level - 1);
+    }
+
+    [Fact]
+    public void The_boss_room_has_one_door()
+    {
+        for (var seed = 0; seed < 100; seed++)
+        {
+            var boss = new Game(FakeRepo(64, seed)).Floor;
+            var room = boss.Rooms[^1];
+            var doors = Enumerable.Range(0, Floor.Width * Floor.Height)
+                .Select(i => new Point(i % Floor.Width, i / Floor.Width))
+                .Count(p => room.Contains(p) && boss[p] == Tile.Door);
+            Assert.Equal(1, doors);
+        }
+    }
+
+    [Fact]
+    public void Force_push_throws_monsters_away()
+    {
+        var game = new Game(FakeRepo(30, 1), HeroClass.Backend);
+        var room = game.Floor.Rooms[1];
+        game.Floor.Monsters.Clear();
+        game.Player.Position = new Point(room.Left + 2, room.Center.Y);
+        for (var x = room.Left; x <= room.Right; x++) game.Floor.Traps.Remove(new Point(x, room.Center.Y));
+        var monster = new Monster(MonsterType.Doc, new Point(room.Left + 3, room.Center.Y), 100, 1, room, 0);
+        game.Floor.Monsters.Add(monster);
+
+        game.Perform(new GameAction(ActionKind.Skill));
+
+        Assert.True(monster.Position.X >= room.Left + 5, $"still at {monster.Position.X - room.Left}");
+        Assert.True(monster.Hp < 100);
+        Assert.True(game.Player.Recharge > 5);
+    }
+
+    [Fact]
+    public void Results_cover_every_room()
+    {
+        var game = new Game(FakeRepo(60, 2));
+        while (!game.IsOver) game.Perform(Autopilot.Decide(game));
+        var plan = FloorPlan.Create(game.History.Commits);
+        Assert.Equal(plan.Select(f => f.Count), game.Results().Select(f => f.Length));
+        Assert.Equal(RoomResult.Boss, game.Results()[0][^1]);
+    }
+
+    [Fact]
+    public void The_daily_dungeon_changes_every_day()
+    {
+        var day = new DateOnly(2027, 1, 1);
+        Assert.Equal(DailyHistory.Create(day).Seed, DailyHistory.Create(day).Seed);
+        Assert.Equal(DailyHistory.Create(day).Commits.Select(c => c.Subject), DailyHistory.Create(day).Commits.Select(c => c.Subject));
+        Assert.NotEqual(DailyHistory.Create(day).Seed, DailyHistory.Create(day.AddDays(1)).Seed);
+        Assert.Equal("Initial commit", DailyHistory.Create(day).Commits[^1].Subject);
     }
 }

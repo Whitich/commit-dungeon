@@ -3,7 +3,7 @@ namespace CommitDungeon.History;
 /// <summary>An invented history, for playing without a repository.</summary>
 public static class DemoHistory
 {
-    private static readonly (string Subject, string Extension, int Lines, int Parents)[] Entries =
+    internal static readonly (string Subject, string Extension, int Lines, int Parents)[] Entries =
     [
         ("fix: the fix that fixed the previous fix", "ts", 4, 1),
         ("Merge branch 'final-v2-really-final'", "", 0, 2),
@@ -37,7 +37,7 @@ public static class DemoHistory
         ("Initial commit", "cs", 1337, 0),
     ];
 
-    private static readonly string[] Authors = ["Ada", "Linus-ish", "Deniz", "Night Shift Bot", "The Intern"];
+    internal static readonly string[] Authors = ["Ada", "Linus-ish", "Deniz", "Night Shift Bot", "The Intern"];
 
     public static RepoHistory Create()
     {
@@ -48,5 +48,5 @@ public static class DemoHistory
         return new RepoHistory("demo-repo", commits[0].Hash, commits.Count, commits);
     }
 
-    private static string Hash(int i) => ((ulong)(i + 1) * 0x9E3779B97F4A7C15UL).ToString("x16") + "00000000";
+    internal static string Hash(int i) => ((ulong)(i + 1) * 0x9E3779B97F4A7C15UL).ToString("x16") + "00000000";
 }

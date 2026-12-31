@@ -1,0 +1,35 @@
+# Publishes the browser version. Needs Settings > Pages > Source: GitHub Actions.
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet publish src/CommitDungeon.Web -c Release -o out
+      # GitHub Pages compresses files itself.
+      - run: find out/wwwroot \( -name '*.br' -o -name '*.gz' \) -delete
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: out/wwwroot
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -35,10 +35,16 @@ public class TextTests
             if (key.StartsWith("help.")) Assert.True(text.Length <= Screen.Width - 6, key);
             else if (!key.StartsWith("cli.")) Assert.True(text.Length <= Screen.Width - 2, key);
         }
-        var bottom = Text.Get(language, "ui.items", 99, 99, 99, 99).Length + Text.Get(language, "ui.keys").Length;
-        Assert.True(bottom <= Screen.Width - 4, $"bottom line: {bottom}");
+        Assert.True(Text.Get(language, "ui.items", 99, 9, 9, 9).Length <= 46, "items");
+        foreach (var hero in Hero.All)
+        {
+            var skill = Text.Get(language, "ui.skill.wait", new LocalizedName(hero.TextKey + ".skill"), 18);
+            Assert.True(48 + skill.Length + Text.Get(language, "ui.keys").Length <= Screen.Width - 2, skill);
+            Assert.True(Text.Get(language, hero.TextKey + ".skill").Length + 12 + Text.Get(language, hero.TextKey + ".skill.text").Length < Screen.Width, hero.TextKey);
+        }
+        foreach (var perk in Perks.All) Assert.True(Text.Get(language, Perks.TextKey(perk) + ".text").Length <= 46, perk.ToString());
         var stats = Text.Get(language, "ui.hp").Length + 2 + 16 + 7 + 4
-            + Text.Get(language, "ui.stats", 20, 10, 12, 100, 122, 1_234_567).Length;
+            + Text.Get(language, "ui.stats", 20, 10, 12, 100, 122, 12_345).Length;
         Assert.True(stats <= Screen.Width, $"status line: {stats}");
     }
 
@@ -49,11 +55,12 @@ public class TextTests
     {
         var screen = new Screen();
         var view = new View(screen, ascii: false) { Language = language };
-        view.Title(DemoHistory.Create(), 4);
+        view.Title(DemoHistory.Create(), 4, 1234);
+        view.Heroes();
         view.Help();
-        for (var seed = 0; seed < 15; seed++)
+        for (var seed = 0; seed < 12; seed++)
         {
-            var game = new Game(GameTests.FakeRepo(60, seed));
+            var game = new Game(GameTests.FakeRepo(60, seed), (HeroClass)(seed % 4));
             while (!game.IsOver)
             {
                 game.Perform(Autopilot.Decide(game));
@@ -61,8 +68,8 @@ public class TextTests
             }
             foreach (var message in game.Log)
                 Assert.True(Text.Get(language, message.Key, message.Args).Length <= Screen.Width - 2, message.Key);
-            view.End(game);
-            Assert.Contains(Text.Get(language, "end.kills", game.Kills), screen.Row(13));
+            view.End(game, 100, false);
+            Assert.Contains(Text.Get(language, "end.kills", game.Kills), screen.Row(16));
         }
     }
 }

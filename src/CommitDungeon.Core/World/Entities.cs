@@ -13,6 +13,9 @@ public readonly record struct Point(int X, int Y)
 
     /// <summary>Walking distance, since there are no diagonal moves.</summary>
     public int DistanceTo(Point other) => Math.Abs(X - other.X) + Math.Abs(Y - other.Y);
+
+    /// <summary>Next to each other, diagonals included.</summary>
+    public bool Touches(Point other) => Math.Max(Math.Abs(X - other.X), Math.Abs(Y - other.Y)) == 1;
 }
 
 public enum Tile { Void, Floor, Wall, Door, Corridor, Stairs, Shrine }
@@ -33,10 +36,12 @@ public sealed record MonsterType(string Key, char Glyph, int Color, int Hp, int 
     public static readonly MonsterType Doc = new("monster.doc", 'd', 180, 14, 4, 0, 4, Trait.Slow);
     public static readonly MonsterType Deadlock = new("monster.deadlock", 'l', 75, 9, 4, 2, 7, Trait.Slow);
     public static readonly MonsterType Heisenbug = new("monster.heisenbug", 'b', 84, 6, 4, 0, 5, Trait.Dodges);
-    public static readonly MonsterType BigDiff = new("monster.bigdiff", 'D', 196, 24, 5, 1, 18, Trait.None);
-    public static readonly MonsterType InitialCommit = new("monster.initial", 'I', 201, 34, 6, 1, 0, Trait.None);
 
-    public static readonly MonsterType[] Regular = [Imp, Null, Wraith, Slime, Hound, Gremlin, Doc, Deadlock, Heisenbug];
+    /// <summary>What bosses call for help.</summary>
+    public static readonly MonsterType Todo = new("monster.todo", 't', 229, 4, 2, 0, 1, Trait.None);
+
+    public static readonly MonsterType BigDiff = new("monster.bigdiff", '±', 196, 36, 7, 1, 18, Trait.None);
+    public static readonly MonsterType InitialCommit = new("monster.initial", 'Ø', 201, 36, 6, 1, 0, Trait.None);
 
     /// <summary>The file type a commit touched most decides what lives in its room.</summary>
     public static MonsterType ForExtension(string extension) => extension switch
@@ -53,29 +58,37 @@ public sealed record MonsterType(string Key, char Glyph, int Color, int Hp, int 
     };
 }
 
-public sealed class Monster(MonsterType type, Point position, int hp, int attack, Room room, int lines)
+public sealed class Monster(MonsterType type, Point position, int hp, int attack, Room room, int lines, Affix affix = Affix.None)
 {
     public MonsterType Type { get; } = type;
+    public Affix Affix { get; } = affix;
     public Point Position { get; set; } = position;
     public int Hp { get; set; } = hp;
     public int MaxHp { get; } = hp;
     public int Attack { get; } = attack;
     public Room Room { get; } = room;
 
-    /// <summary>Lines of the commit that go to the score.</summary>
+    /// <summary>Lines of the commit that go to the player's total.</summary>
     public int Lines { get; } = lines;
 
     public bool IsBoss => Type == MonsterType.BigDiff || Type == MonsterType.InitialCommit;
+    public char Glyph => Affix == Affix.None ? Type.Glyph : char.ToUpperInvariant(Type.Glyph);
     public bool Awake { get; set; }
     public bool HasSplit { get; set; }
+    public bool HasCalledHelp { get; set; }
     public int Turns { get; set; }
 
     /// <summary>A boss that is about to hit very hard. Step away!</summary>
     public bool WindingUp { get; set; }
 
-    public LocalizedName Name => IsBoss && Type != MonsterType.InitialCommit
-        ? new LocalizedName(Type.Key, Room.Commit.Lines)
-        : new LocalizedName(Type.Key);
+    public LocalizedName Name
+    {
+        get
+        {
+            var name = Type == MonsterType.BigDiff ? new LocalizedName(Type.Key, Room.Commit.Lines) : new LocalizedName(Type.Key);
+            return Affix == Affix.None ? name : new LocalizedName("affix." + Affix.ToString().ToLowerInvariant(), name);
+        }
+    }
 }
 
 /// <summary>A room is a commit. Bounds include the walls.</summary>
@@ -102,18 +115,29 @@ public sealed class Trap
     public bool Revealed { get; set; }
 }
 
-public sealed class Player
+public sealed class Player(Hero hero)
 {
     public Point Position { get; set; }
-    public int Hp { get; set; } = 34;
-    public int MaxHp { get; set; } = 34;
-    public int Attack { get; set; } = 5;
-    public int Defense { get; set; } = 1;
+    public int Hp { get; set; } = hero.Hp;
+    public int MaxHp { get; set; } = hero.Hp;
+    public int Attack { get; set; } = hero.Attack;
+    public int Defense { get; set; } = hero.Defense;
     public int Level { get; set; } = 1;
     public int Xp { get; set; }
-    public int XpForNextLevel => 12 + 10 * (Level - 1);
+    public int XpForNextLevel => 12 + 9 * (Level - 1);
+
+    /// <summary>Turns until the skill is ready again.</summary>
+    public int Recharge { get; set; }
+
+    /// <summary>The next hit does triple damage.</summary>
+    public bool Important { get; set; }
+
     public Dictionary<ItemKind, int> Items { get; } = new()
     {
-        [ItemKind.Coffee] = 1, [ItemKind.Duck] = 0, [ItemKind.Blame] = 0, [ItemKind.Stash] = 0,
+        [ItemKind.Coffee] = hero.Coffee, [ItemKind.Duck] = 0, [ItemKind.Blame] = 0, [ItemKind.Stash] = hero.Stash,
     };
+
+    public Dictionary<Perk, int> Perks { get; } = [];
+
+    public int Has(Perk perk) => Perks.GetValueOrDefault(perk);
 }

@@ -1,5 +1,7 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/CommitDungeon.Core/CommitDungeon.Core.csproj" />
+    <Project Path="src/CommitDungeon.Web/CommitDungeon.Web.csproj" />
     <Project Path="src/CommitDungeon/CommitDungeon.csproj" />
   </Folder>
   <Folder Name="/tests/">

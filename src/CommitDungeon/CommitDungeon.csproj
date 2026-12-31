@@ -18,13 +18,19 @@
     <PackAsTool>true</PackAsTool>
     <ToolCommandName>commit-dungeon</ToolCommandName>
     <PackageId>commit-dungeon</PackageId>
-    <Version>0.1.0</Version>
+    <Version>1.0.0</Version>
     <Authors>Mert HARMANKAŞI</Authors>
     <Description>A terminal roguelike that turns any git history into a dungeon.</Description>
+    <PackageProjectUrl>https://github.com/Whitich/commit-dungeon</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/Whitich/commit-dungeon</RepositoryUrl>
     <PackageTags>git;roguelike;game;terminal;cli</PackageTags>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../CommitDungeon.Core/CommitDungeon.Core.csproj" />
+  </ItemGroup>
 
   <ItemGroup>
     <None Include="../../README.md" Pack="true" PackagePath="/" />

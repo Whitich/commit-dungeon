@@ -19,6 +19,7 @@ public static class Text
         ["title.tagline"] = ["Every commit is a room. Every big diff is a boss.", "Her commit bir oda. Her büyük diff bir boss."],
         ["title.repo"] = ["{0}: {1:N0} commits, {2} floors deep", "{0}: {1:N0} commit, {2} kat derinlik"],
         ["title.story"] = ["Dig down through history and defeat the Initial Commit.", "Geçmişin dibine in ve İlk Commit'i yen."],
+        ["title.best"] = ["Your best score here: {0:N0}", "Buradaki en iyi puanın: {0:N0}"],
         ["title.start"] = ["[Enter] Start      [?] How to play      [Q] Quit", "[Enter] Başla      [?] Nasıl oynanır      [Q] Çık"],
         ["title.language"] = ["[T] Türkçe oyna", "[T] Play in English"],
 
@@ -26,11 +27,12 @@ public static class Text
         ["help.title"] = ["HOW TO PLAY", "NASIL OYNANIR"],
         ["help.move"] = ["Arrows / WASD / HJKL   move, and attack by walking into things", "Oklar / WASD / HJKL    yürü; saldırmak için canavara doğru yürü"],
         ["help.explore"] = ["X                      explore automatically until something happens", "X                      bir şey olana kadar otomatik keşfet"],
+        ["help.skill"] = ["F                      use your skill", "F                      yeteneğini kullan"],
         ["help.wait"] = ["Space                  wait one turn (and look for traps)", "Boşluk                 bir tur bekle (ve tuzak ara)"],
         ["help.descend"] = ["Enter or >             go down the stairs", "Enter veya >           merdivenden in"],
         ["help.items"] = ["1-4                    use an item", "1-4                    eşya kullan"],
-        ["help.language"] = ["T                      switch language", "T                      dili değiştir"],
-        ["help.quit"] = ["Q                      quit", "Q                      çık"],
+        ["help.language"] = ["T / Q                  switch language / quit", "T / Q                  dili değiştir / çık"],
+        ["help.elites"] = ["Capital letters are elites: stronger, but they always drop something.", "Büyük harfler elittir: daha güçlüdür ama hep bir şey düşürür."],
         ["help.coffee"] = ["Coffee: heals you", "Kahve: can verir"],
         ["help.duck"] = ["Rubber duck: explains the whole floor and its traps", "Lastik ördek: bütün katı ve tuzakları gösterir"],
         ["help.blame"] = ["git blame: hurts every monster you can see", "git blame: gördüğün bütün canavarlara hasar verir"],
@@ -40,12 +42,62 @@ public static class Text
         ["help.boss"] = ["When a boss gets ready for a big hit, step away!", "Boss büyük vuruşa hazırlanınca yanından uzaklaş!"],
         ["help.back"] = ["Press any key to go back", "Geri dönmek için bir tuşa bas"],
 
+        // Heroes
+        ["heroes.title"] = ["WHO IS ON CALL TODAY?", "BUGÜN NÖBETÇİ KİM?"],
+        ["heroes.stats"] = ["HP {0}  ATK {1}  DEF {2}", "Can {0}  Sal {1}  Sav {2}"],
+        ["heroes.keys"] = ["Press 1-4 to choose", "Seçmek için 1-4'e bas"],
+        ["hero.backend"] = ["Backend Developer", "Backend Geliştirici"],
+        ["hero.backend.text"] = ["Sturdy. Good for a first run.", "Dayanıklı. İlk oyun için ideal."],
+        ["hero.backend.skill"] = ["Force push", "Force push"],
+        ["hero.backend.skill.text"] = ["hits everyone around you and throws them into walls", "etrafındaki herkese vurur ve duvara fırlatır"],
+        ["hero.frontend"] = ["Frontend Developer", "Frontend Geliştirici"],
+        ["hero.frontend.text"] = ["Hits hard, breaks easily.", "Sert vurur, kolay kırılır."],
+        ["hero.frontend.skill"] = ["!important", "!important"],
+        ["hero.frontend.skill.text"] = ["your next hit does triple damage and never misses", "sıradaki vuruşun üç kat hasar verir ve ıskalamaz"],
+        ["hero.sre"] = ["SRE", "SRE"],
+        ["hero.sre.text"] = ["Sees every trap. Brings extra coffee and a stash.", "Bütün tuzakları görür. Fazladan kahve ve stash getirir."],
+        ["hero.sre.skill"] = ["Rollback", "Rollback"],
+        ["hero.sre.skill.text"] = ["gives back the health you lost in the last turns", "son turlarda kaybettiğin canı geri getirir"],
+        ["hero.intern"] = ["Intern", "Stajyer"],
+        ["hero.intern.text"] = ["Weak, but learns very fast.", "Zayıf ama çok hızlı öğrenir."],
+        ["hero.intern.skill"] = ["Ask online", "Foruma sor"],
+        ["hero.intern.skill.text"] = ["something random happens, and it usually helps", "rastgele bir şey olur, genelde işe yarar"],
+
+        // Perks
+        ["perk.title"] = ["PROMOTED! CHOOSE ONE", "TERFİ ETTİN! BİRİNİ SEÇ"],
+        ["perk.strictmode"] = ["Strict mode", "Strict mode"],
+        ["perk.strictmode.text"] = ["+1 attack", "+1 saldırı"],
+        ["perk.typesafety"] = ["Type safety", "Tip güvenliği"],
+        ["perk.typesafety.text"] = ["+1 defence", "+1 savunma"],
+        ["perk.moreram"] = ["More RAM", "Daha çok RAM"],
+        ["perk.moreram.text"] = ["+10 max HP, and heal 10", "+10 azami can ve 10 can"],
+        ["perk.garbagecollector"] = ["Garbage collector", "Çöp toplayıcı"],
+        ["perk.garbagecollector.text"] = ["heal 2 HP for every monster you defeat", "yendiğin her canavar 2 can verir"],
+        ["perk.fuzzing"] = ["Fuzzing", "Fuzzing"],
+        ["perk.fuzzing.text"] = ["15% chance to hit for double damage", "%15 ihtimalle iki kat hasar"],
+        ["perk.defensivecopy"] = ["Defensive copy", "Savunmacı kopya"],
+        ["perk.defensivecopy.text"] = ["12% chance that a hit misses you", "%12 ihtimalle vuruş seni ıskalar"],
+        ["perk.ratelimiter"] = ["Rate limiter", "İstek sınırı"],
+        ["perk.ratelimiter.text"] = ["whoever hits you takes 2 damage", "sana vuran 2 hasar alır"],
+        ["perk.cicd"] = ["CI/CD", "CI/CD"],
+        ["perk.cicd.text"] = ["your skill recharges 30% faster", "yeteneğin %30 daha hızlı dolar"],
+        ["perk.caffeine"] = ["Caffeine tolerance", "Kafein direnci"],
+        ["perk.caffeine.text"] = ["coffee heals 50% more", "kahve %50 daha çok can verir"],
+        ["perk.retrylogic"] = ["Retry logic", "Tekrar deneme"],
+        ["perk.retrylogic.text"] = ["survive death once, with half your HP", "bir kez ölümden yarı canla dön"],
+        ["perk.codeowner"] = ["Code owner", "Kod sahibi"],
+        ["perk.codeowner.text"] = ["hit bosses 33% harder", "boss'lara %33 daha sert vur"],
+        ["perk.opensource"] = ["Open source", "Açık kaynak"],
+        ["perk.opensource.text"] = ["heal 2 HP in every new room", "her yeni odada 2 can kazan"],
+
         // Status
         ["ui.floor"] = ["Floor {0}/{1}", "Kat {0}/{1}"],
         ["ui.hp"] = ["HP", "Can"],
-        ["ui.stats"] = ["ATK {0}  DEF {1}  Lv {2} ({3}/{4})  Lines {5:N0}", "Sal {0}  Sav {1}  Sv {2} ({3}/{4})  Satır {5:N0}"],
+        ["ui.stats"] = ["ATK {0}  DEF {1}  Lv {2} ({3}/{4})  Score {5:N0}", "Sal {0}  Sav {1}  Sv {2} ({3}/{4})  Puan {5:N0}"],
         ["ui.items"] = ["1 Coffee:{0}  2 Duck:{1}  3 Blame:{2}  4 Stash:{3}", "1 Kahve:{0}  2 Ördek:{1}  3 Blame:{2}  4 Stash:{3}"],
-        ["ui.keys"] = ["X explore  ? help  T Türkçe", "X keşfet  ? yardım  T English"],
+        ["ui.keys"] = ["? help", "? yardım"],
+        ["ui.skill.ready"] = ["F {0}!", "F {0}!"],
+        ["ui.skill.wait"] = ["F {0} {1}", "F {0} {1}"],
         ["ui.corridor"] = ["Somewhere between two commits", "İki commit arasında bir yer"],
         ["ui.quit"] = ["Quit this run? [Y] yes  [N] no", "Oyundan çıkılsın mı? [E] evet  [H] hayır"],
         ["ui.small"] = ["Please make the window at least {0}x{1}.", "Lütfen pencereyi en az {0}x{1} yap."],
@@ -73,6 +125,10 @@ public static class Text
         ["monster.doc"] = ["Outdated Doc", "Bayat Doküman"],
         ["monster.deadlock"] = ["Deadlock", "Deadlock"],
         ["monster.heisenbug"] = ["Heisenbug", "Heisenbug"],
+        ["monster.todo"] = ["TODO", "TODO"],
+        ["affix.legacy"] = ["Legacy {0}", "Legacy {0}"],
+        ["affix.async"] = ["Async {0}", "Async {0}"],
+        ["affix.deprecated"] = ["Deprecated {0}", "Deprecated {0}"],
         ["monster.bigdiff"] = ["{0:N0}-Line Diff", "{0:N0} Satırlık Diff"],
         ["monster.initial"] = ["Initial Commit", "İlk Commit"],
 
@@ -88,6 +144,7 @@ public static class Text
         ["log.room.docs"] = ["Documentation. Something in here is out of date.", "Dokümantasyon. Buradaki bir şey güncel değil."],
         ["log.room.feature"] = ["A new feature. New features attract bugs.", "Yeni bir özellik. Yeni özellikler bug çeker."],
         ["log.hit"] = ["You hit: {0} -{1} ({2}/{3} left)", "Vurdun: {0} -{1} (kalan {2}/{3})"],
+        ["log.critical"] = ["Critical! {0} -{1} ({2}/{3} left)", "Kritik! {0} -{1} (kalan {2}/{3})"],
         ["log.kill"] = ["Resolved: {0}", "Çözüldü: {0}"],
         ["log.hurt"] = ["{0} hits you: -{1} HP", "{0} sana vurdu: -{1} can"],
         ["log.dodge"] = ["{0} changed when you looked at it. You miss.", "{0} sen bakınca değişti. Iskaladın."],
@@ -95,6 +152,23 @@ public static class Text
         ["log.boss.windup"] = ["{0} is about to hit hard. Step away!", "{0} sert vurmaya hazırlanıyor. Uzaklaş!"],
         ["log.boss.slam"] = ["{0} force-pushes you: -{1} HP", "{0} sana force push attı: -{1} can"],
         ["log.boss.miss"] = ["{0} slams the empty floor.", "{0} boş zemine vurdu."],
+        ["log.boss.help"] = ["{0} opens two TODOs!", "{0} iki TODO açtı!"],
+        ["log.explode"] = ["{0} is removed, breaking everything around it!", "{0} kaldırıldı ve etrafındaki her şeyi bozdu!"],
+        ["log.explode.hurt"] = ["The breaking change hits you too: -{0} HP", "Bozan değişiklik seni de vurdu: -{0} can"],
+        ["log.player.dodge"] = ["{0} hits a copy of you.", "{0} senin bir kopyana vurdu."],
+        ["log.retry"] = ["Fatal error... retrying. You are back!", "Ölümcül hata... yeniden deneniyor. Geri döndün!"],
+        ["log.skill.wait"] = ["Your skill is ready in {0} turns.", "Yeteneğin {0} tur sonra hazır."],
+        ["log.skill.nobody"] = ["Nobody is close enough to push.", "İtecek kadar yakında kimse yok."],
+        ["log.skill.push"] = ["git push --force!", "git push --force!"],
+        ["log.skill.important"] = ["Your next hit is !important.", "Sıradaki vuruşun !important."],
+        ["log.skill.norollback"] = ["Nothing to roll back.", "Geri alınacak bir şey yok."],
+        ["log.skill.rollback"] = ["Rolled back: +{0} HP", "Geri alındı: +{0} can"],
+        ["log.skill.answer.damage"] = ["You paste the top answer. It hurts everybody but you.", "En üstteki cevabı yapıştırdın. Senden başka herkes yandı."],
+        ["log.skill.answer.heal"] = ["\"Have you tried turning it off and on?\" +{0} HP", "\"Kapatıp açmayı denedin mi?\" +{0} can"],
+        ["log.skill.answer.item"] = ["Somebody kind sends you a package.", "İyi kalpli biri sana bir paket yolladı."],
+        ["log.skill.answer.important"] = ["A great answer from 2009. Your next hit does triple damage.", "2009'dan harika bir cevap. Sıradaki vuruşun üç kat."],
+        ["log.skill.answer.duplicate"] = ["Closed as duplicate. A TODO appears.", "Yinelenen soru diye kapatıldı. Bir TODO belirdi."],
+        ["log.perk"] = ["Learned: {0}", "Öğrendin: {0}"],
         ["log.boss.dead"] = ["Approved! The stairs are open.", "Onaylandı! Merdiven açıldı."],
         ["log.trap"] = ["You step on an edge case: -{0} HP", "Bir uç duruma bastın: -{0} can"],
         ["log.trap.seen"] = ["You spot an edge case (^) nearby.", "Yakında bir uç durum (^) fark ettin."],
@@ -124,6 +198,11 @@ public static class Text
         ["end.wonText"] = ["The Initial Commit is defeated. The repo is finally clean.", "İlk Commit yenildi. Repo sonunda temiz."],
         ["end.cause"] = ["Cause of death: {0}", "Ölüm sebebi: {0}"],
         ["end.blame"] = ["git blame says:", "git blame diyor ki:"],
+        ["end.score"] = ["Score: {0:N0}", "Puan: {0:N0}"],
+        ["end.best"] = ["Best: {0:N0}", "En iyi: {0:N0}"],
+        ["end.newbest"] = ["NEW BEST!", "YENİ REKOR!"],
+        ["share.won"] = ["Rewrote history as {1}, score {0:N0}", "{1} olarak tarihi yeniden yazdım, puan {0:N0}"],
+        ["share.dead"] = ["Score {0:N0} as {1}, killed by: {2}", "{1} olarak {0:N0} puan, öldüren: {2}"],
         ["end.floor"] = ["Floor reached: {0}/{1}", "Ulaşılan kat: {0}/{1}"],
         ["end.level"] = ["Level: {0}", "Seviye: {0}"],
         ["end.kills"] = ["Bugs resolved: {0}", "Çözülen bug: {0}"],
@@ -148,6 +227,7 @@ public static class Text
 
               path             repository to play (default: current folder)
               --demo           play an invented history, no repository needed
+              --daily          play the dungeon of the day, the same for everyone
               --watch          let the game play itself
               --lang en|tr     language (T switches it in the game)
               --ascii          plain ASCII walls, for old terminals
@@ -163,6 +243,7 @@ public static class Text
 
               yol              oynanacak repo (varsayılan: bulunduğun klasör)
               --demo           uydurma bir geçmişle oyna, repo gerekmez
+              --daily          günün zindanını oyna, herkes için aynı
               --watch          oyun kendi kendini oynasın
               --lang en|tr     dil (oyun içinde T ile değişir)
               --ascii          eski terminaller için düz ASCII duvarlar
